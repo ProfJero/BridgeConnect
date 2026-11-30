@@ -1,0 +1,34 @@
+# Static so crawlers never wake the app Worker.
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /workspace
+Disallow: /auth/
+Disallow: /api/
+Disallow: /go/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /profile
+Disallow: /orders
+Disallow: /notifications
+Disallow: /favourites
+Disallow: /jobs/applications
+Disallow: /apply/
+Disallow: /community/new
+Disallow: /messages
+Disallow: /bookings
+Disallow: /following
+Disallow: /support
+Disallow: /settings
+Disallow: /account/
+Disallow: /rider
+Disallow: /dashboards
+Disallow: /rides/history
+Disallow: /rentals/new
+Disallow: /rentals/mine
+Disallow: /cart
+Disallow: /sitemap.xml
+
+Sitemap: https://dbibridgeconnect.pages.dev/sitemap.xml
