@@ -786,6 +786,7 @@ export type Database = {
           status_reason: string | null;
           tagline: string | null;
           updated_at: string;
+          verification_method: string;
           verified_at: string;
           verified_by: string | null;
           website: string | null;
@@ -817,6 +818,7 @@ export type Database = {
           status_reason?: string | null;
           tagline?: string | null;
           updated_at?: string;
+          verification_method?: string;
           verified_at?: string;
           verified_by?: string | null;
           website?: string | null;
@@ -848,6 +850,7 @@ export type Database = {
           status_reason?: string | null;
           tagline?: string | null;
           updated_at?: string;
+          verification_method?: string;
           verified_at?: string;
           verified_by?: string | null;
           website?: string | null;
@@ -882,9 +885,11 @@ export type Database = {
           address: string | null;
           applicant_id: string;
           applicant_position: string | null;
+          auto_review: Json | null;
           community_id: string;
           contact_email: string | null;
           contact_phone: string;
+          cover_path: string | null;
           created_at: string;
           decided_at: string | null;
           decision_reason: string | null;
@@ -893,6 +898,7 @@ export type Database = {
           entity_type: Database["public"]["Enums"]["entity_type"];
           id: string;
           latitude: number | null;
+          logo_path: string | null;
           longitude: number | null;
           proposed_name: string;
           registration_number: string | null;
@@ -909,9 +915,11 @@ export type Database = {
           address?: string | null;
           applicant_id?: string;
           applicant_position?: string | null;
+          auto_review?: Json | null;
           community_id: string;
           contact_email?: string | null;
           contact_phone: string;
+          cover_path?: string | null;
           created_at?: string;
           decided_at?: string | null;
           decision_reason?: string | null;
@@ -920,6 +928,7 @@ export type Database = {
           entity_type: Database["public"]["Enums"]["entity_type"];
           id?: string;
           latitude?: number | null;
+          logo_path?: string | null;
           longitude?: number | null;
           proposed_name: string;
           registration_number?: string | null;
@@ -936,9 +945,11 @@ export type Database = {
           address?: string | null;
           applicant_id?: string;
           applicant_position?: string | null;
+          auto_review?: Json | null;
           community_id?: string;
           contact_email?: string | null;
           contact_phone?: string;
+          cover_path?: string | null;
           created_at?: string;
           decided_at?: string | null;
           decision_reason?: string | null;
@@ -947,6 +958,7 @@ export type Database = {
           entity_type?: Database["public"]["Enums"]["entity_type"];
           id?: string;
           latitude?: number | null;
+          logo_path?: string | null;
           longitude?: number | null;
           proposed_name?: string;
           registration_number?: string | null;
@@ -1423,6 +1435,68 @@ export type Database = {
           {
             foreignKeyName: "favourites_user_id_fkey";
             columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      home_banners: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          created_by: string | null;
+          cta_label: string | null;
+          ends_at: string | null;
+          eyebrow: string | null;
+          href: string | null;
+          id: string;
+          image_path: string | null;
+          is_active: boolean;
+          position: number;
+          starts_at: string | null;
+          title: string;
+          tone: string;
+          updated_at: string;
+        };
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cta_label?: string | null;
+          ends_at?: string | null;
+          eyebrow?: string | null;
+          href?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          position?: number;
+          starts_at?: string | null;
+          title: string;
+          tone?: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cta_label?: string | null;
+          ends_at?: string | null;
+          eyebrow?: string | null;
+          href?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          position?: number;
+          starts_at?: string | null;
+          title?: string;
+          tone?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "home_banners_created_by_fkey";
+            columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -2420,8 +2494,11 @@ export type Database = {
           account_status: Database["public"]["Enums"]["account_status"];
           avatar_path: string | null;
           bio: string | null;
+          cover_path: string | null;
           created_at: string;
           display_name: string;
+          follower_count: number;
+          following_count: number;
           home_community_id: string | null;
           id: string;
           is_demo: boolean;
@@ -2432,8 +2509,11 @@ export type Database = {
           account_status?: Database["public"]["Enums"]["account_status"];
           avatar_path?: string | null;
           bio?: string | null;
+          cover_path?: string | null;
           created_at?: string;
           display_name: string;
+          follower_count?: number;
+          following_count?: number;
           home_community_id?: string | null;
           id: string;
           is_demo?: boolean;
@@ -2444,8 +2524,11 @@ export type Database = {
           account_status?: Database["public"]["Enums"]["account_status"];
           avatar_path?: string | null;
           bio?: string | null;
+          cover_path?: string | null;
           created_at?: string;
           display_name?: string;
+          follower_count?: number;
+          following_count?: number;
           home_community_id?: string | null;
           id?: string;
           is_demo?: boolean;
@@ -2466,6 +2549,47 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "location_directory";
             referencedColumns: ["community_id"];
+          },
+        ];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          last_success_at: string | null;
+          p256dh: string;
+          user_agent: string | null;
+          user_id: string;
+        };
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh: string;
+          user_agent?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh?: string;
+          user_agent?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -3460,6 +3584,39 @@ export type Database = {
           },
         ];
       };
+      user_follows: {
+        Row: {
+          created_at: string;
+          followee_id: string;
+          follower_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          followee_id: string;
+          follower_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          followee_id?: string;
+          follower_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_follows_followee_id_fkey";
+            columns: ["followee_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "user_follows_follower_id_fkey";
+            columns: ["follower_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_role_assignments: {
         Row: {
           community_id: string | null;
@@ -3723,6 +3880,7 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      auto_review_entity_application: { Args: { p_application: string }; Returns: Json };
       available_riders: {
         Args: {
           p_community: string;
@@ -3822,6 +3980,7 @@ export type Database = {
           scope: Database["public"]["Enums"]["scope_level"];
         }[];
       };
+      my_posts_left_today: { Args: { p_entity?: string }; Returns: number };
       my_unread_message_count: { Args: Record<PropertyKey, never>; Returns: number };
       my_workspaces: {
         Args: Record<PropertyKey, never>;
@@ -3864,6 +4023,23 @@ export type Database = {
           p_note?: string;
         };
         Returns: string;
+      };
+      push_claim: {
+        Args: { p_limit?: number; p_token: string };
+        Returns: {
+          auth: string;
+          body: string;
+          endpoint: string;
+          link: string;
+          outbox_id: string;
+          p256dh: string;
+          tag: string;
+          title: string;
+        }[];
+      };
+      push_report: {
+        Args: { p_delivered: string[]; p_gone: string[]; p_ok?: string[]; p_token: string };
+        Returns: undefined;
       };
       rate_trip: {
         Args: { p_comment?: string; p_rating: number; p_trip: string };
@@ -3920,6 +4096,10 @@ export type Database = {
       review_entity_application: {
         Args: { p_action: string; p_application: string; p_internal?: boolean; p_note?: string };
         Returns: string;
+      };
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent: string };
+        Returns: undefined;
       };
       search_directory: {
         Args: { p_community?: string; p_kinds?: string[]; p_limit?: number; p_query: string };

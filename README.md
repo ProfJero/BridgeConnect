@@ -39,7 +39,11 @@ It has three experiences on one identity and authorization system:
   Everything can be edited later from *Business profile*. Rentals take a map pin too.
 - **Like, follow, share:** like posts, follow organisations, and share any post, business or listing (native share
   sheet on phones; WhatsApp/Facebook/X/copy link elsewhere).
-- **Administration** (`/admin`): scoped roles, verification queue, moderation, reports, **support desk**, analytics, audit.
+- **Automatic approval:** complete, low-risk applications are approved instantly with a transparent score; others
+  go to staff with the reasons. Staff can spot-check automatic approvals.
+- **People:** public profiles with cover photos, follow people and organisations, follower/following counts.
+- **Push notifications and offline use:** Web Push on phones and computers; visited pages work without data.
+- **Administration** (`/admin`): appearance (home banners, holiday decorations), posting and upload limits, scoped roles, verification queue, moderation, reports, **support desk**, analytics, audit.
 - **App experience:** official BridgeConnect logo, installable PWA, a floating rounded tab bar with a sliding
   highlight on phones and a coloured, collapsible sidebar on desktop (no website footer), a back button on every
   page that is not a top-level tab, bottom-sheet dialogs, swipeable banners, staggered/press animations, offline
@@ -117,6 +121,12 @@ must never exist in production (see [docs/deployment.md](docs/deployment.md)).
 | `npm run db:types` | Regenerate `src/types/database.ts` |
 
 ## Documentation
+
+User-facing: [user guide](docs/user-guide.md), [community guidelines](docs/community-guidelines.md),
+[privacy policy](docs/privacy-policy.md), [terms of use](docs/terms-of-use.md) (also in the app at `/help`,
+`/guidelines`, `/privacy`, `/terms`). Staff: [administration guide](docs/admin-guide.md),
+[operations runbook](docs/operations.md), [launch checklist](docs/launch-checklist.md), [changelog](CHANGELOG.md).
+
 
 - [AGENTS.md](AGENTS.md) — rules for anyone (human or AI) changing this codebase
 - [docs/architecture.md](docs/architecture.md) — structure, layers, request flow

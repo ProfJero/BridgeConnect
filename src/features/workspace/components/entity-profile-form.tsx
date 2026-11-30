@@ -79,7 +79,7 @@ export function EntityProfileForm({ initial }: { initial: EntityProfileInitial }
             <span className="text-sm font-medium">Logo</span>
             <div className="flex items-center gap-3">
               <EntityAvatar name={initial.name} path={logo[0]?.path ?? initial.logoPath} className="size-14" />
-              <ImageUpload ownerFolder={folder} entityId={initial.entityId} max={1} value={logo} label="Upload logo" onChange={(i) => { setLogo(i); form.setValue("logoPath", i[0]?.path ?? initial.logoPath); }} />
+              <ImageUpload ownerFolder={folder} entityId={initial.entityId} max={1} kind="avatar" value={logo} label="Upload logo" onChange={(i) => { setLogo(i); form.setValue("logoPath", i[0]?.path ?? initial.logoPath); }} />
             </div>
           </div>
           <div className="grid gap-2">

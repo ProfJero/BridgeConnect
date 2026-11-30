@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApplicantActions, OwnerFastTrackButton } from "@/features/applications/components/applicant-actions";
 import { can } from "@/lib/auth/permissions";
 import { ApplicationTimeline } from "@/features/applications/components/application-timeline";
+import { AssessmentCard } from "@/features/applications/components/assessment-card";
 import { DocumentUploader } from "@/features/applications/components/document-uploader";
 import { getApplication, signDocumentUrls } from "@/features/applications/queries";
 import { ENTITY_TYPE_LABEL, SECTOR_LABEL } from "@/features/directory/constants";
@@ -41,6 +42,13 @@ export default async function ApplicationPage({ params }: PageProps<"/apply/[id]
             <Button asChild size="sm" className="mt-2"><Link href={`/workspace/${app.entity_id}`}>Open workspace <ArrowRight aria-hidden /></Link></Button>
           </AlertDescription>
         </Alert>
+      ) : null}
+      {app.status === "submitted" && app.auto_review && Array.isArray((app.auto_review as { checks?: unknown }).checks) ? (
+        <AssessmentCard
+          applicationId={app.id}
+          assessment={app.auto_review as unknown as Parameters<typeof AssessmentCard>[0]["assessment"]}
+          canRecheck={viewer.isActive}
+        />
       ) : null}
       {app.status === "info_requested" && latestInfoRequest ? (
         <Alert variant="warning">

@@ -7,7 +7,7 @@ test.describe("authentication & authorization", () => {
     await page.goto("/orders");
     await expect(page).toHaveURL(/\/sign-in\?next=%2Forders/);
     await page.getByLabel("Email").fill("resident@demo.bridgeconnect.test");
-    await page.getByLabel("Password").fill("BridgeDemo#2026");
+    await page.getByLabel(/^Password/).fill("BridgeDemo#2026");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/orders$/);
     await expect(page.getByRole("heading", { name: "My orders" })).toBeVisible();
@@ -16,7 +16,7 @@ test.describe("authentication & authorization", () => {
   test("wrong credentials show a generic error", async ({ page }) => {
     await page.goto("/sign-in");
     await page.getByLabel("Email").fill("resident@demo.bridgeconnect.test");
-    await page.getByLabel("Password").fill("not-the-password");
+    await page.getByLabel(/^Password/).fill("not-the-password");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "The email or password is incorrect." })).toBeVisible();
   });

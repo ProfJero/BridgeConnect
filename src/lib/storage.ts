@@ -46,7 +46,8 @@ export function validateFile(
   }
   if (file.size <= 0) return { ok: false, error: "The file is empty." };
   if (file.size > maxBytes) {
-    return { ok: false, error: `Files must be ${Math.round(maxBytes / 1024 / 1024)} MB or smaller.` };
+    const limit = maxBytes / 1024 / 1024;
+    return { ok: false, error: `Files must be ${limit >= 1 ? `${Number(limit.toFixed(1))} MB` : `${Math.round(limit * 1024)} KB`} or smaller.` };
   }
   return { ok: true };
 }

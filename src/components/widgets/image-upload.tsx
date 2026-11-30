@@ -5,10 +5,12 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useLimits } from "@/components/providers/limits-provider";
 import { Button } from "@/components/ui/button";
 import { registerMediaAction, signMediaUploadAction } from "@/features/media/actions";
 import { isCloudinaryEnabled } from "@/lib/cloudinary";
-import { extensionFor, IMAGE_MIME_TYPES, MAX_IMAGE_BYTES, PUBLIC_MEDIA_BUCKET, publicMediaUrl, validateFile } from "@/lib/storage";
+import { formatMb, mb } from "@/lib/limits";
+import { extensionFor, IMAGE_MIME_TYPES, PUBLIC_MEDIA_BUCKET, publicMediaUrl, validateFile } from "@/lib/storage";
 import { getBrowserClient } from "@/lib/supabase/client";
 
 export type UploadedImage = { id: string; path: string };
@@ -51,6 +53,7 @@ export function ImageUpload({
   value,
   onChange,
   label = "Add photos",
+  kind = "photo",
 }: {
   /** "users/<uid>" or "entities/<entityId>" */
   ownerFolder: string;
@@ -59,7 +62,11 @@ export function ImageUpload({
   value: UploadedImage[];
   onChange: (images: UploadedImage[]) => void;
   label?: string;
+  /** "avatar" for profile photos and logos (smaller limit), "photo" for everything else. */
+  kind?: "photo" | "avatar";
 }) {
+  const limits = useLimits();
+  const maxMb = kind === "avatar" ? limits.avatarMb : limits.imageMb;
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -70,7 +77,7 @@ export function ImageUpload({
     setBusy(true);
     const added: UploadedImage[] = [];
     for (const file of selected) {
-      const check = validateFile(file, IMAGE_MIME_TYPES, MAX_IMAGE_BYTES);
+      const check = validateFile(file, IMAGE_MIME_TYPES, mb(maxMb));
       if (!check.ok) {
         toast.error(`${file.name}: ${check.error}`);
         continue;
@@ -96,6 +103,7 @@ export function ImageUpload({
         storagePath: path,
         mimeType: file.type,
         sizeBytes: file.size,
+        purpose: kind,
         entityId,
         ...dims,
       });
@@ -141,7 +149,7 @@ export function ImageUpload({
             {busy ? <Loader2 aria-hidden className="animate-spin" /> : <ImagePlus aria-hidden />}
             {busy ? "Uploading…" : label}
           </Button>
-          <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 5 MB each.</p>
+          <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to {formatMb(maxMb)} each.</p>
         </>
       ) : null}
     </div>

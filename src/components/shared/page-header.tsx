@@ -32,14 +32,16 @@ export function Section({
   action,
   children,
   className,
+  id,
 }: {
   title: React.ReactNode;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
+  id?: string;
 }) {
   return (
-    <section className={cn("min-w-0 space-y-3", className)}>
+    <section id={id} className={cn("min-w-0 scroll-mt-20 space-y-3", className)}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="min-w-0 text-[17px] font-bold tracking-tight text-heading">{title}</h2>
         {action}

@@ -19,6 +19,8 @@ const publicEnvSchema = z.object({
     .optional(),
   /** Google Search Console HTML-tag verification token (the `content` value only). */
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().optional(),
+  /** VAPID public key (base64url, 65 bytes) for web push. Push is hidden when unset. */
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().regex(/^[A-Za-z0-9_-]{80,100}$/).optional(),
 });
 
 export const env = publicEnvSchema.parse({
@@ -28,4 +30,5 @@ export const env = publicEnvSchema.parse({
   NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || undefined,
   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || undefined,
 });

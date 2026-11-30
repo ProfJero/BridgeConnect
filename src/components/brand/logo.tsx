@@ -2,17 +2,17 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-/** The official BridgeConnect emblem (bridge, home, tree, circuit and community). */
+/**
+ * The official BridgeConnect emblem (bridge, home, tree, circuit and community). During occasions an
+ * administrator turns on (Christmas, Independence Day, Eid…), a small decoration such as a Santa hat is drawn
+ * on top by CSS (`.occasion-decor` in globals.css), so no page needs to know about occasions.
+ */
 export function LogoMark({ className, priority }: { className?: string; priority?: boolean }) {
   return (
-    <Image
-      src="/brand/emblem.webp"
-      alt=""
-      width={160}
-      height={160}
-      priority={priority}
-      className={cn("size-9 shrink-0", className)}
-    />
+    <span className={cn("logo-mark relative inline-block size-9 shrink-0", className)}>
+      <Image src="/brand/emblem.webp" alt="" width={160} height={160} priority={priority} className="size-full" />
+      <span aria-hidden className="occasion-decor" />
+    </span>
   );
 }
 

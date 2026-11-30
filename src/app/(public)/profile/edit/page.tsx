@@ -28,6 +28,7 @@ export default async function EditProfilePage() {
               bio: viewer.profile.bio ?? "",
               homeCommunityId: viewer.profile.home_community_id ?? "",
               avatarPath: viewer.profile.avatar_path,
+              coverPath: viewer.profile.cover_path,
             }}
           />
         </div>

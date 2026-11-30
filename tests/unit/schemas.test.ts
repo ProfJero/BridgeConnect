@@ -16,8 +16,11 @@ describe("auth", () => {
     const r = signUpSchema.safeParse({ ...base, email: "  AMA@Example.COM " });
     expect(r.success && r.data.email).toBe("ama@example.com");
   });
-  it.each(["short1A", "alllowercase1", "ALLUPPERCASE1", "NoDigitsHere"])("rejects weak password %s", (password) => {
+  it.each(["short1A", "1234567", "12345678", "password", "Password", "aaaaaaaa", "ghana123"])("rejects weak password %s", (password) => {
     expect(signUpSchema.safeParse({ ...base, password }).success).toBe(false);
+  });
+  it.each(["mango tree", "alllowercase", "kwame2026", "ALLUPPERCASE"])("accepts simple 8+ character password %s", (password) => {
+    expect(signUpSchema.safeParse({ ...base, password }).success).toBe(true);
   });
   it("requires accepting the guidelines", () => {
     expect(signUpSchema.safeParse({ ...base, acceptTerms: false }).success).toBe(false);

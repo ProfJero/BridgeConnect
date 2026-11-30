@@ -52,6 +52,8 @@ export const DOCUMENT_TYPE_LABEL: Record<(typeof DOCUMENT_TYPES)[number], string
 
 const optionalEmail = z.union([z.email("Enter a valid email address.").max(254), z.literal("")]).optional();
 
+const MEDIA_PATH = /^users\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/;
+
 export const applicationSchema = z.object({
   entityType: z.enum(ENTITY_TYPES, { error: "Choose a type." }),
   proposedName: z.string().trim().min(2, "Enter the official name.").max(120),
@@ -72,6 +74,8 @@ export const applicationSchema = z.object({
   location: coordinatesSchema,
   registrationNumber: z.string().trim().max(80).optional(),
   applicantPosition: z.string().trim().max(80).optional(),
+  logoPath: z.string().regex(MEDIA_PATH).nullable().optional(),
+  coverPath: z.string().regex(MEDIA_PATH).nullable().optional(),
 });
 
 export const updateApplicationSchema = applicationSchema

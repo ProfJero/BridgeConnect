@@ -4,11 +4,13 @@ import { FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useLimits } from "@/components/providers/limits-provider";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useServerAction } from "@/hooks/use-server-action";
-import { DOCUMENT_MIME_TYPES, extensionFor, MAX_DOCUMENT_BYTES, validateFile, VERIFICATION_BUCKET } from "@/lib/storage";
+import { mb } from "@/lib/limits";
+import { DOCUMENT_MIME_TYPES, extensionFor, validateFile, VERIFICATION_BUCKET } from "@/lib/storage";
 import { getBrowserClient } from "@/lib/supabase/client";
 
 import { attachDocumentAction, removeDocumentAction } from "../actions";
@@ -27,6 +29,7 @@ export function DocumentUploader({
   documents: Doc[];
   editable: boolean;
 }) {
+  const limits = useLimits();
   const fileRef = useRef<HTMLInputElement>(null);
   const [docType, setDocType] = useState<(typeof DOCUMENT_TYPES)[number]>("business_registration");
   const [uploading, setUploading] = useState(false);
@@ -34,7 +37,7 @@ export function DocumentUploader({
 
   async function upload(file: File | undefined) {
     if (!file) return;
-    const check = validateFile(file, DOCUMENT_MIME_TYPES, MAX_DOCUMENT_BYTES);
+    const check = validateFile(file, DOCUMENT_MIME_TYPES, mb(limits.documentMb));
     if (!check.ok) {
       toast.error(check.error);
       return;

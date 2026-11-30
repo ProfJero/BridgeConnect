@@ -14,6 +14,10 @@ none should be added. The only server-side secret is the Cloudinary API secret, 
 | `CLOUDINARY_API_KEY` | with Cloudinary | **no** | Worker secret. Identifies the Cloudinary account for signing. |
 | `CLOUDINARY_API_SECRET` | with Cloudinary | **no** | Worker secret. Signs uploads; never commit, log or expose it. |
 | `SENTRY_ENVIRONMENT` | no | no | Sentry environment name (defaults to `NODE_ENV`). |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | for push | yes | Web Push VAPID public key (base64url). Push toggle is hidden when unset. |
+| `VAPID_PRIVATE_JWK` | for push | **no** | Worker secret: the matching P-256 private key as a JWK (JSON). Used only by the scheduled push dispatcher. |
+| `PUSH_DISPATCH_TOKEN` | for push | **no** | Worker secret: random token (32+ chars). Its SHA-256 is stored in `private.push_dispatch`. |
+| `PUSH_SUPABASE_URL`, `PUSH_SUPABASE_KEY`, `PUSH_CONTACT` | for push | no | Public Worker vars in `wrangler.jsonc` (project URL, publishable key, VAPID contact). |
 
 `NEXT_PUBLIC_*` values are inlined into the bundle **at build time**. Production values live in the committed
 `.env.production` (public values only); Cloudflare build variables override them. Secrets are set as Worker

@@ -62,6 +62,11 @@ legacy/prototype/           Original static HTML prototype (reference only)
 
 ## Request flow
 
+0. **Front door** — `dbibridgeconnect.pages.dev` is a Cloudflare Pages project whose `_worker.js`
+   (`cloudflare-pages/public/_worker.js`) forwards to the `bridgeconnect` Worker through a service binding, retries
+   safe requests once, serves stale copies of signed-out pages from KV during failures and otherwise shows a
+   branded retry page. The Worker entry is `worker-entry.js`: OpenNext's `fetch` plus a `scheduled` push
+   dispatcher (cron every minute). See [operations.md](operations.md).
 1. **`src/middleware.ts`** (Edge middleware; kept instead of Next 16's `proxy.ts` for Cloudflare/OpenNext support) refreshes the Supabase session cookie on every request
    and redirects anonymous users away from obviously protected prefixes. UX only.
 2. **Layouts/pages** call the DAL: `getViewer()` (cached per request; validates the session with
@@ -85,6 +90,20 @@ legacy/prototype/           Original static HTML prototype (reference only)
 - Note: when a page calls `forbidden()` after a `loading.tsx` boundary has started streaming, the 403 UI renders
   with an HTTP 200 status. No protected data is sent; layout-level checks (e.g. `/admin` for residents) return a
   real 403.
+
+## Offline and installable app
+
+`public/sw.js` (v4) precaches the offline page and brand assets, caches immutable build assets and public images,
+saves pages people open on their own device (never admin, workspace, rider, account, messages, support or auth
+pages; max 40) and serves them when the network fails or the server is busy. The page asks the worker to delete
+saved pages after sign-out. It also displays Web Push notifications and opens the linked page on tap.
+
+## Settings that shape the UI
+
+`src/lib/public-settings.ts` reads the public platform settings (upload limits, posts per day, occasion) once a
+minute per Worker instance. The root layout puts the active occasion on `<html data-occasion>` (CSS draws the logo
+decoration) and provides the limits to every upload widget via `LimitsProvider`. The database enforces every limit
+independently.
 
 ## Realtime
 

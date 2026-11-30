@@ -12,8 +12,10 @@
 
 ## Identity
 
-- Supabase Auth (email + password, min 10 chars with upper/lower/digit; enforce the same policy in the hosted
-  project — see [deployment.md](deployment.md)). Passwords are never handled by app code beyond passing them to
+- Supabase Auth (email + password, **min 8 characters, no character-class rules**, plus a block-list of the most
+  common passwords — length matters most (NIST SP 800-63B) and many users are new to smartphones; enforce the same
+  minimum in the hosted project, Authentication → Providers → Email). A show/hide button helps people check what
+  they typed. Passwords are never handled by app code beyond passing them to
   Supabase.
 - `@supabase/ssr` stores the session in HTTP-only-capable cookies; the proxy refreshes it; the DAL validates it with
   `auth.getUser()`.
@@ -118,6 +120,18 @@ and a sufficient membership role. Suspending an entity instantly removes it and 
 - **Rentals** are owned by residents; owners can't set `removed` (moderators only), enquiries are visible only to
   the sender and the landlord, photos must be the owner's own uploads, listings are reportable and moderated.
 - **Owner fast-track** requires `platform.owner` and the caller's own application, and is audited.
+
+## Round 4 (Nov 2026): automatic approval, limits, people, banners, push
+
+| Area | Control |
+| --- | --- |
+| Automatic approval | `auto_review_entity_application` is callable only by the applicant for a `submitted` application; the decision is computed in `private.application_assessment` (score, type allow-list, duplicate names, reserved words, daily cap, account state) and written by `private.create_entity_from_application` — the client cannot influence it. Approvals are audited (`verification.auto_approved`) and entities record `verification_method`. |
+| Limits | Daily post limit in the `posts` trigger (per person and per organisation); photo size enforced by a `media_assets` trigger against `uploads.max_image_mb`, by `registerMediaAction` (Cloudinary size checked server-side) and by the Storage bucket hard cap (10 MB). Setting values are range-checked by a trigger. |
+| People follows | `user_follows`: insert only as yourself, no self-follow, active accounts only, 200 follows/day; counters maintained by trigger and not writable by users (no column grant). |
+| Home banners | `appearance.manage` only; public sees only active banners inside their schedule; links must be in-app paths or `https://`. |
+| Push | `push_subscriptions` owned per user (RLS, ≤10 devices). The dispatcher has **no** database privileges beyond `push_claim`/`push_report`, which require a 32+ character token whose SHA-256 is in `private.push_dispatch`. VAPID private key and token are Worker secrets. Payloads are end-to-end encrypted (RFC 8291). |
+| Offline pages | Saved only on the person's own device, never for admin, workspace, rider, account, messages, support or auth pages, and deleted after sign-out. |
+| Front door | Only signed-out, cookie-free HTML is shared from KV; session pages are never cached. Non-GET requests are never retried. |
 
 ## Verifying it
 

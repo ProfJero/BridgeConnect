@@ -116,18 +116,19 @@ export async function getAdminEntity(entityId: string) {
   };
 }
 
-export async function listApplications(params: { status?: Enums["application_status"]; kind?: "business" | "organisation"; page: number; pageSize?: number }) {
+export async function listApplications(params: { status?: Enums["application_status"]; kind?: "business" | "organisation"; auto?: boolean; page: number; pageSize?: number }) {
   const supabase = await createClient();
   const pageSize = params.pageSize ?? 25;
   let q = supabase
     .from("entity_applications")
-    .select("id, proposed_name, entity_type, status, submitted_at, communities(name), profiles!entity_applications_applicant_id_fkey(display_name), application_documents(count)", { count: "exact" });
-  if (params.status) q = q.eq("status", params.status);
+    .select("id, proposed_name, entity_type, status, submitted_at, reviewer_id, auto_review, entity_id, communities(name), profiles!entity_applications_applicant_id_fkey(display_name), application_documents(count)", { count: "exact" });
+  if (params.auto) q = q.eq("status", "approved").is("reviewer_id", null);
+  else if (params.status) q = q.eq("status", params.status);
   else q = q.in("status", ["submitted", "under_review", "info_requested"]);
   if (params.kind === "business") q = q.eq("entity_type", "business");
   if (params.kind === "organisation") q = q.neq("entity_type", "business");
   const from = (params.page - 1) * pageSize;
-  const { data, count, error } = await q.order("submitted_at").range(from, from + pageSize - 1);
+  const { data, count, error } = await q.order("submitted_at", { ascending: !params.auto }).range(from, from + pageSize - 1);
   if (error) throw error;
   return { items: data ?? [], total: count ?? 0, pageSize };
 }

@@ -24,6 +24,10 @@ const STATIC_ROUTES: [path: string, priority: number, changeFrequency: "daily" |
   ["/ngos", 0.6, "weekly"],
   ["/apply", 0.5, "weekly"],
   ["/about", 0.4, "weekly"],
+  ["/help", 0.5, "weekly"],
+  ["/guidelines", 0.3, "weekly"],
+  ["/privacy", 0.3, "weekly"],
+  ["/terms", 0.3, "weekly"],
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

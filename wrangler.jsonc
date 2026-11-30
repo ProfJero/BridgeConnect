@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bridgeconnect",
-  "main": ".open-next/worker.js",
+  "main": "worker-entry.js",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -17,6 +17,15 @@
   ],
   "observability": {
     "enabled": true
+  },
+  // Push notifications: every minute the scheduled handler in worker-entry.js sends queued pushes.
+  "triggers": { "crons": ["* * * * *"] },
+  // Public values only (the same ones as .env.production). The dispatcher's secrets — PUSH_DISPATCH_TOKEN and
+  // VAPID_PRIVATE_JWK — are Worker secrets, never in this file.
+  "vars": {
+    "PUSH_SUPABASE_URL": "https://dcixvvjgdnldcrrpojuy.supabase.co",
+    "PUSH_SUPABASE_KEY": "sb_publishable_1_JLvNPNcxB_bROpIZpSeQ_-kFLhAfa",
+    "PUSH_CONTACT": "https://dbibridgeconnect.pages.dev/support"
   }
   // Public configuration (NEXT_PUBLIC_*) is inlined at build time: set it as
   // *build* variables in Cloudflare (see docs/deployment.md), not here.

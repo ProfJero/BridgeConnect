@@ -12,4 +12,5 @@ export const profileSchema = z.object({
   bio: z.string().trim().max(500, "Use 500 characters or fewer.").optional(),
   homeCommunityId: z.union([z.uuid(), z.literal("")]).optional(),
   avatarPath: z.string().max(500).nullable().optional(),
+  coverPath: z.string().max(500).nullable().optional(),
 });

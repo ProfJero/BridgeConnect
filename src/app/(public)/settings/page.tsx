@@ -1,14 +1,15 @@
-import { Download, LifeBuoy, LockKeyhole, Palette, ShieldAlert, UserPen } from "lucide-react";
+import { Bell, Download, LifeBuoy, LockKeyhole, Palette, ShieldAlert, UserPen } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { ACCENT_COOKIE, parseAccent, parseTheme, THEME_COOKIE } from "@/components/theme/theme";
-import { AccentPicker, ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { AccentPicker, EffectsToggle, ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DeleteAccount } from "@/features/account/components/delete-account";
+import { PushToggle } from "@/features/push/components/push-toggle";
 import { requireViewer } from "@/lib/auth/session";
 import { noIndex } from "@/lib/seo";
 
@@ -30,7 +31,15 @@ export default async function SettingsPage() {
         <CardContent className="space-y-4">
           <ThemeSwitcher initial={theme} />
           <AccentPicker initial={accent} />
+          <EffectsToggle initial={jar.get("bc-fx")?.value !== "off"} />
         </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base"><Bell aria-hidden className="size-4" /> Notifications</CardTitle>
+          <CardDescription>Messages, orders, rides, follows and emergency alerts always appear under the bell. You can also get them on this phone or computer.</CardDescription>
+        </CardHeader>
+        <CardContent><PushToggle /></CardContent>
       </Card>
       <Card>
         <CardHeader>

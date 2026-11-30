@@ -15,7 +15,9 @@ export async function updateProfileAction(input: unknown): Promise<ActionResult>
   const auth = await guardActiveViewer();
   if (!auth.ok) return auth.result;
   const { avatarPath } = parsed.data;
+  const { coverPath } = parsed.data;
   if (avatarPath && !avatarPath.startsWith(`users/${auth.viewer.id}/`)) return failure("Invalid photo.");
+  if (coverPath && !coverPath.startsWith(`users/${auth.viewer.id}/`)) return failure("Invalid cover photo.");
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -26,6 +28,7 @@ export async function updateProfileAction(input: unknown): Promise<ActionResult>
       bio: parsed.data.bio || null,
       home_community_id: parsed.data.homeCommunityId || null,
       ...(avatarPath !== undefined ? { avatar_path: avatarPath } : {}),
+      ...(coverPath !== undefined ? { cover_path: coverPath } : {}),
     })
     .eq("id", auth.viewer.id);
   if (error) {

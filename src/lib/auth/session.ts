@@ -27,6 +27,9 @@ export type ViewerProfile = Pick<
   | "display_name"
   | "username"
   | "avatar_path"
+  | "cover_path"
+  | "follower_count"
+  | "following_count"
   | "bio"
   | "home_community_id"
   | "account_status"
@@ -69,7 +72,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     supabase
       .from("profiles")
       .select(
-        "id, display_name, username, avatar_path, bio, home_community_id, account_status, is_demo",
+        "id, display_name, username, avatar_path, cover_path, follower_count, following_count, bio, home_community_id, account_status, is_demo",
       )
       .eq("id", user.id)
       .maybeSingle(),

@@ -1,6 +1,7 @@
 import {
   BellRing,
   Bike,
+  BookOpen,
   Bookmark,
   Building2,
   CalendarCheck,
@@ -17,9 +18,11 @@ import {
   Pencil,
   Settings,
   Shield,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { UserAvatar } from "@/components/shared/avatars";
@@ -34,6 +37,7 @@ import { getCommunityName } from "@/features/locations/queries";
 import { requireViewer } from "@/lib/auth/session";
 import { humanize } from "@/lib/format";
 import { noIndex } from "@/lib/seo";
+import { publicMediaUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My profile", robots: noIndex };
@@ -77,6 +81,7 @@ export default async function ProfilePage() {
     getPolls(posts.items, viewer.id),
   ]);
   const roles = [...new Set(viewer.grants.map((g) => g.scope))];
+  const cover = publicMediaUrl(viewer.profile.cover_path, 1200);
   const stats = [
     { label: "Favourites", value: favs.count ?? 0, href: "/favourites" },
     { label: "Orders", value: orders.count ?? 0, href: "/orders" },
@@ -91,7 +96,8 @@ export default async function ProfilePage() {
     { href: "/rides/history", label: "Rides & deliveries", icon: Bike },
     { href: "/rentals/mine", label: "My rentals & enquiries", icon: House },
     { href: "/favourites", label: "Favourites", icon: Bookmark },
-    { href: "/following", label: "Following", icon: BellRing },
+    { href: "/following", label: "Organisations I follow", icon: BellRing },
+    { href: `/people/${viewer.id}/following`, label: "People I follow", icon: Users, hint: String(viewer.profile.following_count) },
     { href: "/jobs/applications", label: "Job applications", icon: ClipboardList },
   ];
   const earn: MenuItem[] = [
@@ -107,13 +113,21 @@ export default async function ProfilePage() {
   const account: MenuItem[] = [
     { href: "/profile/edit", label: "Edit profile", icon: Pencil },
     { href: "/settings", label: "Settings & privacy", icon: Settings },
+    { href: "/help", label: "How to use BridgeConnect", icon: BookOpen },
     { href: "/support", label: "Help & support", icon: LifeBuoy },
+    { href: "/privacy", label: "Privacy & terms", icon: Shield },
   ];
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <section className="-mx-4 -mt-4 overflow-hidden bg-gradient-to-br from-hero-1 to-hero-2 px-5 pt-6 pb-16 text-white sm:mx-0 sm:mt-0 sm:rounded-3xl lg:-mt-0">
-        <div className="flex items-center gap-4">
+      <section className="relative -mx-4 -mt-4 overflow-hidden bg-gradient-to-br from-hero-1 to-hero-2 px-5 pt-6 pb-16 text-white sm:mx-0 sm:mt-0 sm:rounded-3xl lg:-mt-0">
+        {cover ? (
+          <>
+            <Image src={cover} alt="" fill priority sizes="(min-width: 768px) 700px, 100vw" className="object-cover" />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-hero-1/95 via-hero-1/70 to-hero-1/30" />
+          </>
+        ) : null}
+        <div className="relative flex items-center gap-4">
           <UserAvatar name={viewer.profile.display_name} path={viewer.profile.avatar_path} className="size-20 border-4 border-white/30 text-lg" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl font-extrabold">{viewer.profile.display_name}</h1>
@@ -125,7 +139,7 @@ export default async function ProfilePage() {
               {viewer.profile.account_status !== "active" ? <StatusBadge status={viewer.profile.account_status} /> : null}
               {viewer.isAdmin ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">
-                  <Shield aria-hidden className="size-3" /> DBI {roles.includes("platform") ? "platform" : roles.map(humanize).join(", ")} admin
+                  <Shield aria-hidden className="size-3" /> {roles.includes("platform") ? "Platform" : roles.map(humanize).join(", ")} admin
                 </span>
               ) : null}
               {viewer.profile.is_demo ? <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">Demo account</span> : null}
@@ -135,7 +149,16 @@ export default async function ProfilePage() {
             <Link href="/settings" aria-label="Settings"><Settings aria-hidden className="size-5" /></Link>
           </Button>
         </div>
-        {viewer.profile.bio ? <p className="mt-3 text-sm opacity-90">{viewer.profile.bio}</p> : null}
+        {viewer.profile.bio ? <p className="relative mt-3 text-sm opacity-90">{viewer.profile.bio}</p> : null}
+        <div className="relative mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <Link href={`/people/${viewer.id}/followers`} className="rounded-full bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">
+            <span className="tabular-nums">{viewer.profile.follower_count}</span> follower{viewer.profile.follower_count === 1 ? "" : "s"}
+          </Link>
+          <Link href={`/people/${viewer.id}/following`} className="rounded-full bg-white/15 px-3 py-1 font-semibold hover:bg-white/25">
+            <span className="tabular-nums">{viewer.profile.following_count}</span> following
+          </Link>
+          <Link href={`/people/${viewer.id}`} className="rounded-full px-2 py-1 text-xs font-semibold underline-offset-2 hover:underline">View public profile</Link>
+        </div>
       </section>
 
       <div className="relative -mt-14 grid grid-cols-4 divide-x rounded-2xl border bg-card py-3 shadow-md">

@@ -1,5 +1,6 @@
-import { ArrowRight, Bike, Building2, ChevronRight, House, MapPin, Search, Siren } from "lucide-react";
+import { ArrowRight, Bike, Building2, ChevronRight, House, MapPin, Search, Siren, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Carousel } from "@/components/app/carousel";
@@ -7,12 +8,15 @@ import { BusinessTile } from "@/components/cards/business-tile";
 import { EventCard, JobCard } from "@/components/cards/listing-cards";
 import { ProductCard } from "@/components/cards/product-card";
 import { QUICK_SERVICES } from "@/components/layout/nav-config";
+import { OccasionGreeting } from "@/components/occasion/occasion-greeting";
 import { EntityAvatar, UserAvatar } from "@/components/shared/avatars";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Section } from "@/components/shared/page-header";
 import { SeverityBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { AdSlot } from "@/features/ads/components/ad-slot";
+import { listLiveBanners } from "@/features/appearance/queries";
+import type { BannerTone } from "@/features/appearance/schemas";
 import { listFeed } from "@/features/community/queries";
 import { listPopularEntities } from "@/features/directory/queries";
 import { getActiveAlerts, getAlertsForCommunity } from "@/features/emergency/queries";
@@ -23,7 +27,10 @@ import { getCommunityName } from "@/features/locations/queries";
 import { listProducts } from "@/features/marketplace/queries";
 import { getViewer } from "@/lib/auth/session";
 import { formatRelative } from "@/lib/format";
+import { activeOccasion, ghanaToday } from "@/lib/occasions";
+import { getPublicSettings } from "@/lib/public-settings";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
+import { publicMediaUrl } from "@/lib/storage";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
@@ -37,6 +44,28 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
+};
+
+type Slide = {
+  key: string;
+  href: string;
+  eyebrow: string | null;
+  title: string;
+  body: string | null;
+  cta: string | null;
+  icon: LucideIcon | null;
+  tone: string;
+  style: React.CSSProperties | undefined;
+  image: string | null;
+};
+
+const TONE_CLASS: Record<BannerTone, string> = {
+  brand: "from-hero-1 via-hero-2 to-hero-2",
+  green: "from-brand-green to-brand-navy",
+  sunset: "from-brand-amber to-destructive",
+  royal: "from-hero-1 to-hero-3",
+  ocean: "from-hero-2 to-brand-green",
+  festive: "",
 };
 
 function greeting(now = new Date()) {
@@ -77,7 +106,7 @@ const SLIDES = [
 export default async function HomePage() {
   const viewer = await getViewer();
   const communityId = viewer?.profile.home_community_id ?? undefined;
-  const [community, feed, products, events, jobs, alerts, popular] = await Promise.all([
+  const [community, feed, products, events, jobs, alerts, popular, banners, settings] = await Promise.all([
     getCommunityName(communityId),
     listFeed({ communityId, pageSize: 4 }),
     listProducts({ communityId, pageSize: 4 }),
@@ -85,7 +114,24 @@ export default async function HomePage() {
     listJobs({ pageSize: 3 }),
     communityId ? getAlertsForCommunity(communityId) : getActiveAlerts(3),
     listPopularEntities({ limit: 10 }),
+    listLiveBanners(),
+    getPublicSettings(),
   ]);
+  const occasion = activeOccasion(settings.occasion, ghanaToday());
+  const slides: Slide[] = banners.length
+    ? banners.map((b) => ({
+        key: b.id,
+        href: b.href ?? "/",
+        eyebrow: b.eyebrow,
+        title: b.title,
+        body: b.body,
+        cta: b.cta_label,
+        icon: null,
+        tone: TONE_CLASS[b.tone as BannerTone] ?? TONE_CLASS.brand,
+        style: b.tone === "festive" ? { background: "linear-gradient(120deg, var(--occ-1), var(--occ-3))" } : undefined,
+        image: b.image_path ? publicMediaUrl(b.image_path, 1200) : null,
+      }))
+    : SLIDES.map((s) => ({ key: s.href, href: s.href, eyebrow: s.eyebrow, title: s.title, body: s.body, cta: s.cta, icon: s.icon, tone: s.tone, style: undefined, image: null }));
   const saved = await getSavedIds("product", products.items.map((p) => p.id), viewer?.id);
   const firstName = viewer?.profile.display_name.split(" ")[0];
 
@@ -125,24 +171,41 @@ export default async function HomePage() {
       </form>
 
       {/* Banners */}
+      {occasion ? <OccasionGreeting occasion={occasion} message={settings.occasion.message} /> : null}
+
       <Carousel label="Featured">
-        {SLIDES.map(({ href, eyebrow, title, body, cta, icon: Icon, tone }) => (
-          <Link
-            key={href}
-            href={href}
-            className={`relative flex min-h-40 overflow-hidden rounded-2xl bg-gradient-to-br ${tone} p-5 text-white shadow-md sm:min-h-44 sm:p-7`}
-          >
-            <div className="relative z-10 max-w-[70%] space-y-1.5">
-              <p className="text-xs font-semibold tracking-wide uppercase opacity-85">{eyebrow}</p>
-              <p className="text-xl leading-tight font-extrabold sm:text-2xl">{title}</p>
-              <p className="text-sm opacity-90">{body}</p>
-              <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-hero-1 shadow-sm">
-                {cta} <ArrowRight aria-hidden className="size-3.5" />
-              </span>
-            </div>
-            <Icon aria-hidden className="absolute -right-4 -bottom-6 size-40 text-white/15 sm:size-48" strokeWidth={1.25} />
-          </Link>
-        ))}
+        {slides.map((slide) => {
+          const external = slide.href.startsWith("https://");
+          const inner = (
+            <>
+              {slide.image ? (
+                <>
+                  <Image src={slide.image} alt="" fill sizes="(min-width: 1024px) 900px, 100vw" className="object-cover" />
+                  <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+                </>
+              ) : null}
+              <div className="relative z-10 max-w-[75%] space-y-1.5 sm:max-w-[70%]">
+                {slide.eyebrow ? <p className="text-xs font-semibold tracking-wide uppercase opacity-85">{slide.eyebrow}</p> : null}
+                <p className="text-xl leading-tight font-extrabold text-balance sm:text-2xl">{slide.title}</p>
+                {slide.body ? <p className="line-clamp-2 text-sm opacity-90">{slide.body}</p> : null}
+                {slide.cta ? (
+                  <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-hero-1 shadow-sm">
+                    {slide.cta} <ArrowRight aria-hidden className="size-3.5" />
+                  </span>
+                ) : null}
+              </div>
+              {slide.icon && !slide.image ? (
+                <slide.icon aria-hidden className="absolute -right-4 -bottom-6 size-40 text-white/15 sm:size-48" strokeWidth={1.25} />
+              ) : null}
+            </>
+          );
+          const className = `relative flex min-h-40 overflow-hidden rounded-2xl bg-gradient-to-br ${slide.tone} p-5 text-white shadow-md sm:min-h-44 sm:p-7`;
+          return external ? (
+            <a key={slide.key} href={slide.href} target="_blank" rel="noopener noreferrer" className={className} style={slide.style}>{inner}</a>
+          ) : (
+            <Link key={slide.key} href={slide.href} className={className} style={slide.style}>{inner}</Link>
+          );
+        })}
       </Carousel>
 
       {alerts.length ? (

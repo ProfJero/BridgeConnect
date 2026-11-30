@@ -35,6 +35,7 @@ export const PERMISSIONS = [
   "settings.manage",
   "support.manage",
   "mobility.manage",
+  "appearance.manage",
   "platform.owner",
 ] as const;
 

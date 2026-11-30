@@ -20,6 +20,8 @@ export async function submitApplicationAction(
   const auth = await guardActiveViewer();
   if (!auth.ok) return auth.result;
   const v = parsed.data;
+  const own = `users/${auth.viewer.id}/`;
+  if ((v.logoPath && !v.logoPath.startsWith(own)) || (v.coverPath && !v.coverPath.startsWith(own))) return failure("Invalid photo.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("entity_applications")
@@ -39,6 +41,8 @@ export async function submitApplicationAction(
       longitude: v.location?.lng ?? null,
       registration_number: v.registrationNumber || null,
       applicant_position: v.applicantPosition || null,
+      logo_path: v.logoPath ?? null,
+      cover_path: v.coverPath ?? null,
     })
     .select("id")
     .single();
@@ -53,7 +57,38 @@ export async function submitApplicationAction(
     revalidatePath("/profile");
     return success(`${v.proposedName} is live. Your workspace is ready.`, { id: data.id, entityId });
   }
-  return success("Application submitted. Add your supporting documents next.", { id: data.id });
+  return autoReview(data.id, v.proposedName);
+}
+
+/**
+ * Run the database's automatic approval check. Low-risk applications are approved at once; the rest stay in
+ * the staff queue and the applicant sees tips to improve their score. The decision is made entirely in the
+ * database (auto_review_entity_application), never here.
+ */
+async function autoReview(applicationId: string, name: string): Promise<ActionResult<{ id: string; entityId?: string }>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("auto_review_entity_application", { p_application: applicationId });
+  revalidatePath("/apply");
+  if (error) return success("Application submitted. Our team will review it soon.", { id: applicationId });
+  const result = data as { approved?: boolean; entity_id?: string } | null;
+  if (result?.approved && result.entity_id) {
+    revalidatePath("/profile");
+    revalidatePath("/dashboards");
+    return success(`${name} is approved! Your dashboard is ready.`, { id: applicationId, entityId: result.entity_id });
+  }
+  return success("Application submitted. See the tips to get approved faster.", { id: applicationId });
+}
+
+/** Applicant asks the system to check again after improving their application. */
+export async function recheckApplicationAction(applicationId: string): Promise<ActionResult<{ id: string; entityId?: string }>> {
+  if (!z.uuid().safeParse(applicationId).success) return failure("Invalid application.");
+  const auth = await guardActiveViewer();
+  if (!auth.ok) return auth.result;
+  const supabase = await createClient();
+  const { data: app } = await supabase.from("entity_applications").select("proposed_name, status").eq("id", applicationId).maybeSingle();
+  if (!app) return failure("Application not found.");
+  if (app.status !== "submitted") return failure("This application is already with our team.");
+  return autoReview(applicationId, app.proposed_name);
 }
 
 /** Owner fast-track for an application submitted earlier (e.g. before the owner role was granted). */
@@ -75,11 +110,19 @@ export async function updateApplicationAction(input: unknown): Promise<ActionRes
   const auth = await guardActiveViewer();
   if (!auth.ok) return auth.result;
   const v = parsed.data;
+  const own = `users/${auth.viewer.id}/`;
+  if ((v.logoPath && !v.logoPath.startsWith(own)) || (v.coverPath && !v.coverPath.startsWith(own))) return failure("Invalid photo.");
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("entity_applications")
     .update({
       proposed_name: v.proposedName,
+      whatsapp: v.whatsapp || null,
+      website: v.website || null,
+      ...(v.socialLinks !== undefined ? { social_links: v.socialLinks ?? {} } : {}),
+      ...(v.location !== undefined ? { latitude: v.location?.lat ?? null, longitude: v.location?.lng ?? null } : {}),
+      ...(v.logoPath !== undefined ? { logo_path: v.logoPath } : {}),
+      ...(v.coverPath !== undefined ? { cover_path: v.coverPath } : {}),
       sector: v.sector,
       description: v.description,
       address: v.address || null,
@@ -153,6 +196,11 @@ export async function resubmitApplicationAction(input: unknown): Promise<ActionR
   });
   if (error) return dbFailure(error, "applications.resubmit");
   revalidatePath(`/apply/${parsed.data.applicationId}`);
+  const { data: app } = await supabase.from("entity_applications").select("proposed_name, status").eq("id", parsed.data.applicationId).maybeSingle();
+  if (app?.status === "submitted") {
+    const review = await autoReview(parsed.data.applicationId, app.proposed_name);
+    if (review.ok && review.data?.entityId) return success(review.message);
+  }
   return success("Resubmitted for review.");
 }
 

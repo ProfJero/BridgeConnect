@@ -8,6 +8,7 @@ import { canUseCapability, type EntityCapability } from "@/lib/auth/permissions"
 import { requireViewer } from "@/lib/auth/session";
 import { uuidParam } from "@/lib/search-params";
 import { createClient } from "@/lib/supabase/server";
+import { getPublicSettings } from "@/lib/public-settings";
 import { noIndex } from "@/lib/seo";
 
 export const metadata: Metadata = { title: "Create a post", robots: noIndex };
@@ -38,10 +39,19 @@ export default async function CreatePostPage({ searchParams }: PageProps<"/commu
       }),
     )
   ).flat();
+  const [{ data: left }, { limits }] = await Promise.all([supabase.rpc("my_posts_left_today", {}), getPublicSettings()]);
+  const postsLeft = typeof left === "number" ? left : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <PageHeader title="Create a post" description="Share news, ask a question or recommend something to your community." />
+      {postsLeft !== null ? (
+        <p role="status" className={postsLeft === 0 ? "rounded-xl bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" : "text-sm text-muted-foreground"}>
+          {postsLeft === 0
+            ? `You've reached today's limit of ${limits.postsPerDay} posts. You can post again tomorrow.`
+            : `You can share ${postsLeft} more post${postsLeft === 1 ? "" : "s"} today.`}
+        </p>
+      ) : null}
       <div className="rounded-2xl border bg-card p-4 sm:p-6">
         <CreatePostForm
           userId={viewer.id}

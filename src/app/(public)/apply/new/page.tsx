@@ -17,9 +17,9 @@ export default async function NewApplicationPage() {
   const communities = await getCommunityOptions();
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <PageHeader title="New application" description="After submitting, you'll be able to upload supporting documents." />
+      <PageHeader title="New application" description="Complete applications from businesses, shops and community groups are usually approved instantly." />
       <div className="rounded-2xl border bg-card p-4 sm:p-6">
-        <ApplicationForm communities={communities} />
+        <ApplicationForm communities={communities} userId={viewer.id} />
       </div>
     </div>
   );

@@ -25,8 +25,7 @@ export default function AboutPage() {
           rent homes and shops, find jobs and events, and receive emergency alerts — organised by region, district and community.
         </p>
         <p className="leading-relaxed text-muted-foreground">
-          Every business and organisation is reviewed by a DBI verification officer for its district before it can list products,
-          services or jobs. Riders and drivers are verified before they can accept trips.
+          Every business and organisation is checked before it can list products, services or jobs: complete, low-risk applications are verified automatically and others by a DBI verification officer for the district. Riders and drivers are verified before they can accept trips.
         </p>
       </section>
       <section id="privacy" className="scroll-mt-20 space-y-3">

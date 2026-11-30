@@ -4,9 +4,13 @@ import { cookies } from "next/headers";
 
 import { ACCENT_COOKIE, parseAccent, parseTheme, THEME_COOKIE } from "@/components/theme/theme";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { OccasionEffects, FX_COOKIE } from "@/components/occasion/occasion-effects";
+import { LimitsProvider } from "@/components/providers/limits-provider";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { Toaster } from "@/components/ui/sonner";
 import { env } from "@/lib/env";
+import { activeOccasion, ghanaToday } from "@/lib/occasions";
+import { getPublicSettings } from "@/lib/public-settings";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo";
 
 import "./globals.css";
@@ -71,8 +75,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const jar = await cookies();
   const theme = parseTheme(jar.get(THEME_COOKIE)?.value);
   const accent = parseAccent(jar.get(ACCENT_COOKIE)?.value);
+  const settings = await getPublicSettings();
+  const occasion = activeOccasion(settings.occasion, ghanaToday());
+  const effectsOn = jar.get(FX_COOKIE)?.value !== "off";
   return (
-    <html lang="en-GH" className={`${inter.variable} h-full${theme === "system" ? "" : ` ${theme}`}`} data-accent={accent} suppressHydrationWarning>
+    <html
+      lang="en-GH"
+      className={`${inter.variable} h-full${theme === "system" ? "" : ` ${theme}`}`}
+      data-accent={accent}
+      data-occasion={occasion?.key}
+      data-occasion-decor={occasion?.decoration}
+      suppressHydrationWarning
+    >
       <body className="min-h-full font-sans">
         <a
           href="#main"
@@ -80,7 +94,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        {children}
+        <LimitsProvider value={settings.limits}>{children}</LimitsProvider>
+        {occasion && effectsOn ? <OccasionEffects effect={occasion.effect} occasionKey={occasion.key} /> : null}
         <Toaster />
         <InstallPrompt />
         <ServiceWorker />

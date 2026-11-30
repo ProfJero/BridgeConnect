@@ -7,6 +7,7 @@ import { controlProps, Field, FormError } from "@/components/forms/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useActionForm } from "@/hooks/use-action-form";
 
 import { requestPasswordResetAction, resetPasswordAction } from "../actions";
@@ -48,11 +49,11 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
       <FormError message={formError} />
-      <Field id="password" label="New password" required hint="At least 10 characters with upper- and lowercase letters and a number." error={errorFor("password")}>
-        <Input type="password" autoComplete="new-password" {...controlProps("password", errorFor("password"), true)} {...form.register("password")} />
+      <Field id="password" label="New password" required hint="At least 8 characters. A short phrase is easy to remember, e.g. mango tree 24." error={errorFor("password")}>
+        <PasswordInput autoComplete="new-password" {...controlProps("password", errorFor("password"), true)} {...form.register("password")} />
       </Field>
       <Field id="confirmPassword" label="Confirm new password" required error={errorFor("confirmPassword")}>
-        <Input type="password" autoComplete="new-password" {...controlProps("confirmPassword", errorFor("confirmPassword"))} {...form.register("confirmPassword")} />
+        <PasswordInput autoComplete="new-password" {...controlProps("confirmPassword", errorFor("confirmPassword"))} {...form.register("confirmPassword")} />
       </Field>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Saving…" : "Update password"}

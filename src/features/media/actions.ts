@@ -7,7 +7,8 @@ import { guardActiveViewer } from "@/lib/auth/action-guard";
 import { isCloudinaryEnabled } from "@/lib/cloudinary";
 import { destroyImages, getImageResource, signImageUpload, type SignedUpload } from "@/lib/cloudinary.server";
 import { dbFailure } from "@/lib/errors";
-import { MAX_IMAGE_BYTES } from "@/lib/storage";
+import { formatMb, HARD_CAP_MB, mb } from "@/lib/limits";
+import { getPublicSettings } from "@/lib/public-settings";
 import { createClient } from "@/lib/supabase/server";
 
 const STORAGE_PATH = /^(users|entities)\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/;
@@ -20,7 +21,8 @@ const signSchema = z.object({
 const registerSchema = z.object({
   storagePath: z.string().regex(STORAGE_PATH),
   mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-  sizeBytes: z.number().int().positive().max(MAX_IMAGE_BYTES),
+  sizeBytes: z.number().int().positive().max(mb(HARD_CAP_MB)),
+  purpose: z.enum(["photo", "avatar"]).default("photo"),
   width: z.number().int().positive().max(20000).optional(),
   height: z.number().int().positive().max(20000).optional(),
   altText: z.string().trim().max(300).optional(),
@@ -63,17 +65,21 @@ export async function registerMediaAction(input: unknown): Promise<ActionResult<
   const expectedPrefix = v.entityId ? `entities/${v.entityId}/` : `users/${auth.viewer.id}/`;
   if (!v.storagePath.startsWith(expectedPrefix)) return failure("Invalid upload location.");
 
+  const { limits } = await getPublicSettings();
+  const maxMb = v.purpose === "avatar" ? limits.avatarMb : limits.imageMb;
   let meta = { mime_type: v.mimeType, size_bytes: v.sizeBytes, width: v.width, height: v.height };
   if (isCloudinaryEnabled()) {
     const resource = await getImageResource(v.storagePath);
     if (!resource) return failure("Upload not found. Please try again.");
     const mime = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" }[resource.format];
-    if (!mime || resource.bytes > MAX_IMAGE_BYTES) {
+    if (!mime || resource.bytes > mb(maxMb)) {
       await destroyImages([v.storagePath]);
-      return failure("Images must be JPG, PNG or WebP and at most 5 MB.");
+      return failure(`Images must be JPG, PNG or WebP and at most ${formatMb(maxMb)}.`);
     }
     meta = { mime_type: mime as typeof v.mimeType, size_bytes: resource.bytes, width: resource.width || undefined, height: resource.height || undefined };
   }
+
+  if (meta.size_bytes > mb(maxMb)) return failure(`Images must be at most ${formatMb(maxMb)}.`);
 
   const supabase = await createClient();
   const { data, error } = await supabase

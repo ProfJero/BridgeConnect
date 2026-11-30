@@ -25,6 +25,8 @@ PostgreSQL 17 on Supabase. All changes are migrations in `supabase/migrations/`;
 | `20261122…0100_mobility_rentals_enums` | `moderation_target` value `rental` |
 | `20261122…0200_mobility_rentals` | `fast_track_entity_application` (platform owners only, own applications); `rental_listings`, `rental_media`, `rental_inquiries` (+ reports/moderation); `rider_profiles` (column grants hide coordinates), `trips` (realtime) with `request_trip`, `open_trip_requests`, `accept_trip` (first accept wins), `update_trip_status`, `rate_trip`, `set_rider_online`, `available_riders`, `admin_review_rider`; `mobility.manage` permission |
 | `20261122…0300_contact_location` | `private.valid_social_links`; `entities.social_links/latitude/longitude`; `entity_applications.whatsapp/website/social_links/latitude/longitude`; `rental_listings.latitude/longitude`; review/fast-track RPCs copy them (WhatsApp is never derived from the phone) |
+| `20261130…0100_admin_controls_auto_approval` | New settings (posts/day, upload MB, automatic approval rules, occasion) with range checks; daily post limit; `my_posts_left_today`; photo size trigger and 10 MB hard cap; logo/cover at registration; `entities.verification_method`; `private.create_entity_from_application`, `private.application_assessment`, `auto_review_entity_application` |
+| `20261130…0200_people_banners_push` | `user_follows` (+ follower/following counters, notifications, daily cap), `profiles.cover_path`; `home_banners` + `appearance.manage`; `push_subscriptions`, `save_push_subscription`, `private.push_outbox`, `private.push_dispatch`, `push_claim`, `push_report` |
 | `20261121…0300_public_entity_features` | `entity_public_features()` — the three engagement flags anonymous visitors may see |
 
 ## Conventions

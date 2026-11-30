@@ -24,6 +24,14 @@ export function LocationPicker({
   const [locating, setLocating] = useState(false);
   const [pasted, setPasted] = useState("");
 
+  function applyPasted() {
+    const c = parseCoordinates(pasted);
+    if (c) {
+      onChange(c);
+      setPasted("");
+    } else toast.error("That link doesn't contain coordinates. In Google Maps, drop a pin and copy its link.");
+  }
+
   function useGps() {
     if (!("geolocation" in navigator)) {
       toast.error("Location isn't available on this device.");
@@ -64,18 +72,20 @@ export function LocationPicker({
         </Button>
         <div className="flex flex-1 gap-2">
           <label className="sr-only" htmlFor="location-paste">Paste a Google Maps link or coordinates</label>
-          <Input id="location-paste" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder="…or paste a Google Maps link / 5.2, -1.2" />
-          <Button
-            type="button"
-            variant="soft"
-            onClick={() => {
-              const c = parseCoordinates(pasted);
-              if (c) {
-                onChange(c);
-                setPasted("");
-              } else toast.error("That link doesn't contain coordinates. In Google Maps, drop a pin and copy its link.");
+          <Input
+            id="location-paste"
+            value={pasted}
+            onChange={(e) => setPasted(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sets the pin instead of submitting the surrounding form.
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyPasted();
+              }
             }}
-          >
+            placeholder="…or paste a Google Maps link / 5.2, -1.2"
+          />
+          <Button type="button" variant="soft" onClick={applyPasted}>
             Set
           </Button>
         </div>

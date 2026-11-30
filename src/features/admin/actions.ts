@@ -7,6 +7,7 @@ import { failure, success, validationFailure, type ActionResult } from "@/lib/ac
 import { guardActiveViewer } from "@/lib/auth/action-guard";
 import { canAnywhere, type Permission } from "@/lib/auth/permissions";
 import { dbFailure } from "@/lib/errors";
+import { forgetPublicSettings } from "@/lib/public-settings";
 import { createClient } from "@/lib/supabase/server";
 
 import {
@@ -280,7 +281,8 @@ export async function updateSettingAction(input: unknown): Promise<ActionResult>
   const { data, error } = await supabase.from("platform_settings").update({ value: value as never }).eq("key", parsed.data.key).select("key");
   if (error) return dbFailure(error, "admin.updateSetting");
   if (!data?.length) return failure("Setting not found.");
-  revalidatePath("/admin/settings");
+  forgetPublicSettings();
+  revalidatePath("/", "layout");
   return success("Setting saved.");
 }
 

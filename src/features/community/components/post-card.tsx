@@ -62,9 +62,9 @@ export function PostCard({
                 {authorName}
               </Link>
             ) : (
-              <span id={`post-${post.id}-author`} className="font-semibold">
+              <Link id={`post-${post.id}-author`} href={`/people/${post.author_id}`} className="font-semibold hover:underline">
                 {authorName}
-              </span>
+              </Link>
             )}
             {byEntity ? <VerifiedBadge compact /> : null}
           </div>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { controlProps, Field, FormError } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useActionForm } from "@/hooks/use-action-form";
 
 import { signInAction } from "../actions";
@@ -29,7 +30,7 @@ export function SignInForm({ next }: { next?: string }) {
         <Input type="email" autoComplete="email" inputMode="email" {...controlProps("email", errorFor("email"))} {...form.register("email")} />
       </Field>
       <Field id="password" label="Password" required error={errorFor("password")}>
-        <Input type="password" autoComplete="current-password" {...controlProps("password", errorFor("password"))} {...form.register("password")} />
+        <PasswordInput autoComplete="current-password" {...controlProps("password", errorFor("password"))} {...form.register("password")} />
       </Field>
       <div className="-mt-2 text-right text-sm">
         <Link href="/forgot-password" className="font-medium text-link hover:underline">

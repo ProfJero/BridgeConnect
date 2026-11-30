@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -7,6 +8,7 @@ import { CommunitySelect, type CommunityChoice } from "@/components/forms/commun
 import { controlProps, Field, FormError } from "@/components/forms/field";
 import { LocationPicker } from "@/components/forms/location-picker";
 import { SocialLinksFields } from "@/components/forms/social-links-fields";
+import { ImageUpload, type UploadedImage } from "@/components/widgets/image-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -14,14 +16,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { ENTITY_TYPE_LABEL, SECTOR_LABEL } from "@/features/directory/constants";
 import { useActionForm } from "@/hooks/use-action-form";
 import type { SocialLinks } from "@/lib/contact";
+import { publicMediaUrl } from "@/lib/storage";
 
 import { submitApplicationAction } from "../actions";
 import { applicationSchema, ENTITY_TYPES, SECTORS } from "../schemas";
 
-export function ApplicationForm({ communities }: { communities: CommunityChoice[] }) {
+export function ApplicationForm({ communities, userId }: { communities: CommunityChoice[]; userId: string }) {
   const router = useRouter();
   const [socials, setSocials] = useState<SocialLinks>({});
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [logo, setLogo] = useState<UploadedImage[]>([]);
+  const [cover, setCover] = useState<UploadedImage[]>([]);
   const { form, onSubmit, pending, formError, errorFor } = useActionForm(applicationSchema, submitApplicationAction, {
     defaultValues: { proposedName: "", description: "", contactPhone: "", whatsapp: "", contactEmail: "", website: "", address: "", registrationNumber: "", applicantPosition: "", communityId: "" },
     onSuccess: ({ data }) => data && router.push(data.entityId ? `/workspace/${data.entityId}` : `/apply/${data.id}`),
@@ -36,6 +41,8 @@ export function ApplicationForm({ communities }: { communities: CommunityChoice[
       onSubmit={(e) => {
         form.setValue("socialLinks", socials);
         form.setValue("location", location);
+        form.setValue("logoPath", logo[0]?.path ?? null);
+        form.setValue("coverPath", cover[0]?.path ?? null);
         void onSubmit(e);
       }}
       noValidate
@@ -94,6 +101,19 @@ export function ApplicationForm({ communities }: { communities: CommunityChoice[
           <Field id="applicantPosition" label="Your role" hint="e.g. Owner, Director, Head teacher" error={errorFor("applicantPosition")}>
             <Input maxLength={80} {...reg("applicantPosition", true)} />
           </Field>
+        </div>
+      </fieldset>
+      <fieldset className="grid gap-3 rounded-2xl border p-4">
+        <legend className="px-1 text-sm font-semibold">Logo and cover photo <span className="font-normal text-muted-foreground">(optional — you can add them later)</span></legend>
+        <div className="relative h-28 overflow-hidden rounded-xl bg-gradient-to-br from-hero-1 via-hero-2 to-hero-3 sm:h-32">
+          {cover[0] ? <Image src={publicMediaUrl(cover[0].path, 900)!} alt="" fill sizes="640px" className="object-cover" /> : null}
+          <span className="absolute bottom-2 left-3 flex size-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-card bg-card text-xs text-muted-foreground shadow">
+            {logo[0] ? <Image src={publicMediaUrl(logo[0].path, 160)!} alt="" fill sizes="64px" className="object-cover" /> : "Logo"}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ImageUpload ownerFolder={`users/${userId}`} kind="avatar" max={1} value={logo} onChange={setLogo} label={logo[0] ? "Change logo" : "Add logo"} />
+          <ImageUpload ownerFolder={`users/${userId}`} max={1} value={cover} onChange={setCover} label={cover[0] ? "Change cover" : "Add cover photo"} />
         </div>
       </fieldset>
       <SocialLinksFields value={socials} onChange={setSocials} error={errorFor("socialLinks")} />

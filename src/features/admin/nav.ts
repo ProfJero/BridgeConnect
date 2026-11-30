@@ -15,6 +15,7 @@ import {
   MapPinned,
   Megaphone,
   Package,
+  Palette,
   Settings,
   ShieldAlert,
   ShoppingBag,
@@ -77,6 +78,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "System",
     items: [
       { href: "/admin/audit-logs", label: "Audit logs", icon: FileClock, permission: "audit.read" },
+      { href: "/admin/appearance", label: "Appearance", icon: Palette, permission: "appearance.manage" },
       { href: "/admin/settings", label: "Platform settings", icon: Settings, permission: "settings.manage" },
     ],
   },

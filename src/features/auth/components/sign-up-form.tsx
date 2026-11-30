@@ -10,6 +10,7 @@ import { controlProps, Field, FormError } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useActionForm } from "@/hooks/use-action-form";
 
@@ -60,10 +61,10 @@ export function SignUpForm({ communities }: { communities: CommunityChoice[] }) 
         id="password"
         label="Password"
         required
-        hint="At least 10 characters with upper- and lowercase letters and a number."
+        hint="At least 8 characters. A short phrase is easy to remember, e.g. mango tree 24."
         error={errorFor("password")}
       >
-        <Input type="password" autoComplete="new-password" {...controlProps("password", errorFor("password"), true)} {...form.register("password")} />
+        <PasswordInput autoComplete="new-password" {...controlProps("password", errorFor("password"), true)} {...form.register("password")} />
       </Field>
       <Field id="homeCommunityId" label="Your community" hint="Personalises your feed and alerts." error={errorFor("homeCommunityId")}>
         <CommunitySelect options={communities} {...controlProps("homeCommunityId", errorFor("homeCommunityId"), true)} {...form.register("homeCommunityId")} />
@@ -78,7 +79,9 @@ export function SignUpForm({ communities }: { communities: CommunityChoice[] }) 
             aria-describedby={errorFor("acceptTerms") ? "acceptTerms-error" : undefined}
           />
           <Label htmlFor="acceptTerms" className="leading-snug font-normal">
-            I agree to the BridgeConnect community guidelines and will keep my posts respectful and truthful.
+            I agree to the BridgeConnect <Link href="/guidelines" target="_blank" className="font-medium text-link underline">community guidelines</Link>,{" "}
+            <Link href="/terms" target="_blank" className="font-medium text-link underline">terms</Link> and{" "}
+            <Link href="/privacy" target="_blank" className="font-medium text-link underline">privacy policy</Link>.
           </Label>
         </div>
         {errorFor("acceptTerms") ? (
