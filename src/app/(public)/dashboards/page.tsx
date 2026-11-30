@@ -15,13 +15,13 @@ export const metadata: Metadata = { title: "My dashboards", robots: noIndex };
 
 function Tile({ href, icon: Icon, title, body, tone, badge }: { href: string; icon: LucideIcon; title: string; body: string; tone: string; badge?: React.ReactNode }) {
   return (
-    <Link href={href} className="group pressable flex items-center gap-4 rounded-3xl border bg-gradient-to-br from-card to-tint p-4 shadow-xs transition-shadow hover:shadow-md">
+    <Link href={href} className="group pressable flex min-w-0 items-center gap-3 rounded-3xl border bg-gradient-to-br from-card to-tint p-4 sm:gap-4 shadow-xs transition-shadow hover:shadow-md">
       <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tone}`}><Icon aria-hidden className="size-7" /></span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 font-bold text-heading">{title} {badge}</span>
+        <span className="flex items-center gap-2 font-bold break-words text-heading">{title} {badge}</span>
         <span className="block text-sm text-muted-foreground">{body}</span>
       </span>
-      <ArrowRight aria-hidden className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
+      <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
     </Link>
   );
 }
@@ -40,15 +40,15 @@ export default async function DashboardsPage() {
       <PageHeader title="My dashboards" description="Everything you manage on BridgeConnect, in one place." />
 
       <Section title="Businesses & organisations">
-        <div className="stagger grid gap-3">
+        <div className="stagger grid grid-cols-1 gap-3">
           {viewer.workspaces.map((w) => (
-            <Link key={w.entityId} href={`/workspace/${w.entityId}`} className="group pressable flex items-center gap-4 rounded-3xl border bg-gradient-to-br from-card to-primary-soft/60 p-4 shadow-xs hover:shadow-md">
+            <Link key={w.entityId} href={`/workspace/${w.entityId}`} className="group pressable flex min-w-0 items-center gap-3 rounded-3xl border bg-gradient-to-br from-card to-primary-soft/60 p-4 sm:gap-4 shadow-xs hover:shadow-md">
               <EntityAvatar name={w.name} path={w.logoPath} className="size-14 rounded-2xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold text-heading">{w.name}</span>
                 <span className="block text-sm text-muted-foreground">{ENTITY_TYPE_LABEL[w.entityType]} · {humanize(w.role)}</span>
               </span>
-              {w.status !== "active" ? <StatusBadge status={w.status} /> : <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Open dashboard</span>}
+              {w.status !== "active" ? <StatusBadge status={w.status} /> : <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><span className="max-sm:sr-only">Open dashboard</span><span aria-hidden className="sm:hidden">Open</span></span>}
             </Link>
           ))}
           {(apps ?? []).map((a) => (

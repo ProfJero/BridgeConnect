@@ -101,7 +101,7 @@ export function PostCard({
         ) : null}
       </div>
 
-      <div className="flex items-center gap-1 border-t px-2 py-1 mt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-1 border-t px-2 py-1">
         <ReactionButton postId={post.id} count={post.reaction_count} reacted={reacted} signedIn={Boolean(viewerId)} />
         {linkToDetail ? (
           <Button asChild variant="ghost" size="sm">

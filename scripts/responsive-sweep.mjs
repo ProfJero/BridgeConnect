@@ -65,7 +65,10 @@ async function login(ctx, email) {
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined });
   const report = [];
-  const run = async (paths, email) => {
+  const only = process.env.SWEEP_ONLY ? process.env.SWEEP_ONLY.split(",") : null;
+  const run = async (allPaths, email) => {
+    const paths = only ? allPaths.filter((p) => only.some((o) => p.startsWith(o))) : allPaths;
+    if (!paths.length) return;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     if (email) await login(ctx, email);
     const page = await ctx.newPage();

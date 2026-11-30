@@ -10,11 +10,13 @@ test("trust workflow: application → review → approval → workspace", async 
   await page.getByLabel(/^Type/).selectOption("business");
   await page.getByLabel(/^Sector/).selectOption("commerce");
   await page.getByLabel(/Official name/).fill(name);
-  await page.getByLabel(/What do you do/).fill("Fresh bread and pastries baked daily for the Kwamankese community.");
+  // A short description keeps the score under the automatic-approval threshold, so a person must review it.
+  await page.getByLabel(/What do you do/).fill("Fresh bread baked daily for families.");
   await page.getByRole("combobox", { name: /^Community/ }).selectOption({ label: "Kwamankese" });
   await page.getByLabel(/^Phone/).fill("+233 24 555 0101");
   await page.getByRole("button", { name: "Submit application" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Waiting for a quick check/ })).toBeVisible();
   const applicationPath = new URL(page.url()).pathname;
   const applicationId = applicationPath.split("/").pop()!;
 

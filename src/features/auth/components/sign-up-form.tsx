@@ -78,7 +78,7 @@ export function SignUpForm({ communities }: { communities: CommunityChoice[] }) 
             aria-invalid={errorFor("acceptTerms") ? true : undefined}
             aria-describedby={errorFor("acceptTerms") ? "acceptTerms-error" : undefined}
           />
-          <Label htmlFor="acceptTerms" className="leading-snug font-normal">
+          <Label htmlFor="acceptTerms" className="block leading-snug font-normal">
             I agree to the BridgeConnect <Link href="/guidelines" target="_blank" className="font-medium text-link underline">community guidelines</Link>,{" "}
             <Link href="/terms" target="_blank" className="font-medium text-link underline">terms</Link> and{" "}
             <Link href="/privacy" target="_blank" className="font-medium text-link underline">privacy policy</Link>.

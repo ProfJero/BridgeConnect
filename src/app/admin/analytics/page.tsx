@@ -24,13 +24,13 @@ export default async function AdminAnalyticsPage({ searchParams }: PageProps<"/a
         title="Analytics"
         description="Last 30 days of activity. Each chart is one measure, on its own scale."
         actions={
-          <form className="flex gap-2" action="/admin/analytics">
+          <form className="flex w-full max-w-sm min-w-0 gap-2 sm:w-auto" action="/admin/analytics">
             <label htmlFor="district" className="sr-only">District</label>
-            <NativeSelect id="district" name="district" defaultValue={districtId ?? ""}>
+            <div className="min-w-0 flex-1"><NativeSelect id="district" name="district" defaultValue={districtId ?? ""}>
               <option value="">{platform ? "All districts" : "My area"}</option>
               {tree.districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </NativeSelect>
-            <Button type="submit" variant="outline">Apply</Button>
+            </NativeSelect></div>
+            <Button type="submit" variant="outline" className="shrink-0">Apply</Button>
           </form>
         }
       />

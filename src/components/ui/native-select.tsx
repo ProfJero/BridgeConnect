@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 /** Native <select>: accessible, mobile-friendly and works without JavaScript. */
 export function NativeSelect({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <select
         data-slot="native-select"
         className={cn(
-          "flex h-10 w-full appearance-none rounded-lg border border-input bg-card py-2 pr-9 pl-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
+          "flex h-10 w-full min-w-0 appearance-none text-ellipsis rounded-lg border border-input bg-card py-2 pr-9 pl-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
           className,
         )}
         {...props}

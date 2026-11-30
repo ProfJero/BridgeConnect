@@ -57,7 +57,7 @@ export default async function RentalPage({ params }: PageProps<"/rentals/[slug]"
   ].filter(Boolean) as { icon: typeof Bath; label: string }[];
 
   return (
-    <article className="mx-auto max-w-3xl space-y-5 pb-20 sm:pb-0">
+    <article className="mx-auto max-w-3xl space-y-5 pb-24 lg:pb-0">
       {rental.status === "available" ? (
         <JsonLd data={rentalSchema({ ...rental, images: media.map((m) => publicMediaUrl(m.path)!) })} />
       ) : null}
@@ -135,7 +135,7 @@ export default async function RentalPage({ params }: PageProps<"/rentals/[slug]"
         )}
       </div>
       {!isOwner && rental.status === "available" ? (
-        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t bg-card/95 p-3 backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0">
+        <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex gap-2 rounded-2xl border bg-card/95 p-2.5 shadow-lg backdrop-blur lg:static lg:inset-x-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none [&>button]:min-w-0 [&>button]:flex-1 [&>button]:truncate">
           <InquiryDialog rentalId={rental.id} title={rental.title} signedIn={Boolean(viewer)} />
           {call ? (
             viewer ? (

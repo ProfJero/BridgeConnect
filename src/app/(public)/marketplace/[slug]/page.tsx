@@ -207,7 +207,7 @@ export default async function ProductPage({ params }: PageProps<"/marketplace/[s
         {!isOwnEntity ? <SafetyTips kind="product" /> : null}
       </div>
       {canBuy ? (
-        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t bg-card/95 p-3 backdrop-blur sm:hidden">
+        <div className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex gap-2 rounded-2xl border bg-card/95 p-2.5 shadow-lg backdrop-blur sm:hidden">
           <AddToCartButton item={cartItem} className="flex-1 rounded-full" />
           <BuyNowButton item={cartItem} className="flex-1 rounded-full" />
         </div>

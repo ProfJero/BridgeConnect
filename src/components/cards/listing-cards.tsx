@@ -44,7 +44,7 @@ export type ServiceCardProps = {
 import { formatDate, formatDateTime, formatMoney, humanize } from "@/lib/format";
 
 const cardClass =
-  "group pressable relative flex gap-3 rounded-2xl border bg-gradient-to-br from-card to-tint p-4 shadow-xs transition-shadow focus-within:ring-[3px] focus-within:ring-ring/40 hover:shadow-md";
+  "group pressable relative flex min-w-0 gap-3 rounded-2xl border bg-gradient-to-br from-card to-tint p-4 shadow-xs transition-shadow focus-within:ring-[3px] focus-within:ring-ring/40 hover:shadow-md";
 const stretched = "after:absolute after:inset-0 focus-visible:outline-none";
 
 export function salaryText(job: Pick<JobCardProps, "salary_min" | "salary_max" | "salary_period" | "currency">) {
@@ -74,7 +74,7 @@ export function JobCard({ job, action }: { job: JobCardProps; action?: React.Rea
             <span className="inline-flex items-center gap-0.5"> · <MapPin aria-hidden className="size-3" /> {job.communities.name}</span>
           ) : null}
         </p>
-        {salary ? <p className="pt-0.5 text-sm font-bold text-price">{salary}</p> : null}
+        {salary ? <p className="pt-0.5 text-sm font-bold break-words text-price">{salary}</p> : null}
         {job.application_deadline ? (
           <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Clock aria-hidden className="size-3" /> Apply by {formatDate(job.application_deadline)}

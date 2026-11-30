@@ -37,7 +37,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 sm:px-4 lg:h-16 lg:px-6">
             <BackButton />
             <Link href="/" aria-label="BridgeConnect home" className="shrink-0 lg:hidden">
-              <Logo markClassName="size-8" wordmarkClassName={viewer ? "max-[400px]:hidden" : undefined} />
+              <Logo markClassName="size-8" wordmarkClassName="max-[400px]:hidden" />
             </Link>
             <form action="/search" role="search" className="mx-auto hidden w-full max-w-lg md:block">
               <label className="relative block">
