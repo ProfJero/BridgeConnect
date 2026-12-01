@@ -11,7 +11,17 @@ Things only Digital Bridge Initiative can do (accounts, money, legal), plus fina
 - [ ] Supabase: Authentication → Providers → Email — minimum password length **8**, no character requirements
       (matches the app), and turn on leaked-password protection if your plan includes it.
 - [ ] Supabase: custom SMTP (Authentication → Emails → SMTP) so sign-up and reset emails arrive reliably.
-- [ ] Optional: Cloudinary account for faster images (see environment.md).
+- [ ] **Cloudinary for media (decided 1 Dec 2026).** All public images — profile photos, covers, logos, posts,
+      products, rentals, banners — go to Cloudinary; private files (verification documents, CVs) stay in Supabase
+      Storage behind short-lived signed URLs. The app already supports this; to switch it on:
+      1. Tell the developer the Cloudinary **cloud name** (public) — it goes in `.env.production` as
+         `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`.
+      2. Add `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` yourself as **secrets** on the `bridgeconnect` Worker
+         (Cloudflare → Workers & Pages → bridgeconnect → Settings → Variables and Secrets → Add → type *Secret*).
+         Never paste the secret in chat, email or the repository.
+      3. Rebuild and promote, then upload a test photo. Once Cloudinary is on, image URLs point to Cloudinary, so the
+         few photos already in Supabase Storage (3 on 1 Dec 2026) are copied to Cloudinary at the same paths during
+         the switch.
 
 ## Legal
 - [ ] Have a lawyer review `/privacy`, `/terms` and `/guidelines` (source: `src/content/documents.ts`).
