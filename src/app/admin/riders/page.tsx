@@ -42,10 +42,10 @@ export default async function AdminRidersPage({ searchParams }: PageProps<"/admi
                 <p className="font-semibold">
                   <Link href={`/admin/users/${r.user_id}`} className="hover:underline">{r.profiles?.display_name ?? "Rider"}</Link>
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm break-words text-muted-foreground">
                   {VEHICLE_LABEL[r.vehicle_type].name} ({VEHICLE_LABEL[r.vehicle_type].local}) · {r.vehicle_description}{r.plate_number ? ` · ${r.plate_number}` : ""}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs break-words text-muted-foreground">
                   {[r.offers_rides ? "Rides" : null, r.offers_delivery ? "Deliveries" : null].filter(Boolean).join(" & ")} · {r.communities?.name} · {r.phone} · applied {formatDate(r.created_at)}
                   {r.completed_trips ? ` · ${r.completed_trips} trips` : ""}
                 </p>
